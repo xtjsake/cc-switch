@@ -2558,11 +2558,16 @@
   "usage": {
     "cursor": {
       "import": "CSV 가져오기",
-      "instructions": "Cursor 대시보드의 Usage에서 CSV를 내보내세요. 중복 집계를 피하려면 계정당 한 기기에서 가져오세요. 비용은 내보낸 값을 사용합니다.",
+      "instructions": "이전 사용량을 추가하려면 Cursor 대시보드의 CSV를 가져오세요.",
       "tooLarge": "Cursor CSV 파일이 8 MiB를 초과합니다.",
       "result": "{{imported}}개를 가져왔으며 이미 가져온 {{duplicates}}개를 건너뛰었습니다.",
       "source": "Cursor 사용량 내보내기",
-      "deviceNote": "Cursor 사용량은 계정 전체를 기준으로 하며 CSV를 가져온 기기에 표시됩니다."
+      "deviceNote": "Cursor 사용량은 계정 전체를 기준으로 하며 CSV를 가져온 기기에 표시됩니다.",
+      "liveInstructions": "CC Switch가 여는 창에서 Cursor에 로그인하세요. CC Switch가 실행되는 동안 계정 사용량이 15분마다 갱신됩니다. 계정당 한 기기에서 켜세요.",
+      "connect": "Cursor에 로그인",
+      "refresh": "지금 새로 고침",
+      "disable": "자동 동기화 일시 중지",
+      "lastSync": "Cursor 마지막 동기화 {{time}}"
     },
     "devices": {
       "title": "기기",

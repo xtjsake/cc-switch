@@ -1557,6 +1557,24 @@ pub fn run() {
                 });
             });
 
+            let cursor_usage_db = app.state::<AppState>().db.clone();
+            let cursor_usage_app = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                // Check whether the account refresh is due without tying its 15-minute
+                // cadence to app startup or delaying a newly completed login.
+                let mut interval = tokio::time::interval(std::time::Duration::from_secs(60));
+                interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                loop {
+                    interval.tick().await;
+                    services::cursor_live_usage::refresh_and_notify(
+                        &cursor_usage_app,
+                        cursor_usage_db.clone(),
+                        false,
+                    )
+                    .await;
+                }
+            });
+
             // Device usage publishing is independent of configuration snapshots and local log scanning.
             let usage_sync_db = app.state::<AppState>().db.clone();
             let usage_sync_app = app.handle().clone();
@@ -1886,6 +1904,10 @@ pub fn run() {
             commands::get_usage_device_sync,
             commands::set_usage_device_sync,
             commands::sync_usage_devices,
+            commands::get_cursor_live_usage,
+            commands::connect_cursor_usage,
+            commands::disable_cursor_usage,
+            commands::refresh_cursor_usage,
             commands::import_cursor_usage_csv,
             commands::get_usage_summary,
             commands::get_session_usage_summary,

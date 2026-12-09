@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usageApi } from "@/lib/api/usage";
+import { CursorUsageSync } from "./CursorUsageSync";
 
 const MAX_CSV_BYTES = 8 * 1024 * 1024;
 
@@ -42,8 +43,12 @@ export function CursorUsageImport({ onImported }: { onImported: () => void }) {
 
   return (
     <section className="flex flex-col gap-2 px-4 py-3.5">
-      <div className="flex items-center justify-between gap-3">
-        <h4 className="m-0 text-strong font-semibold text-fg-1">Cursor</h4>
+      <h4 className="m-0 text-strong font-semibold text-fg-1">Cursor</h4>
+      <CursorUsageSync onSynced={onImported} />
+      <div className="mt-1 flex items-center justify-between gap-3 border-t border-border pt-3">
+        <p id={descriptionId} className="m-0 text-caption text-fg-2">
+          {t("usage.cursor.instructions")}
+        </p>
         <input
           ref={inputRef}
           type="file"
@@ -73,9 +78,6 @@ export function CursorUsageImport({ onImported }: { onImported: () => void }) {
           {t("usage.cursor.import")}
         </Button>
       </div>
-      <p id={descriptionId} className="m-0 text-caption text-fg-2">
-        {t("usage.cursor.instructions")}
-      </p>
       {feedback && (
         <p
           role={feedback.error ? "alert" : "status"}

@@ -2558,11 +2558,16 @@
   "usage": {
     "cursor": {
       "import": "匯入 CSV",
-      "instructions": "從 Cursor 網頁的「Usage」頁面匯出 CSV。每個帳號只需在一部裝置匯入，以免重複統計。費用以匯出檔案為準。",
+      "instructions": "如需補登較早的用量，可以匯入 Cursor 網頁匯出的 CSV。",
       "tooLarge": "Cursor CSV 檔案超過 8 MiB。",
       "result": "已匯入 {{imported}} 筆，略過 {{duplicates}} 筆已匯入的記錄。",
       "source": "Cursor 用量匯出",
-      "deviceNote": "Cursor 用量按帳號統計，顯示在匯入 CSV 的裝置下。"
+      "deviceNote": "Cursor 用量按帳號統計，顯示在匯入 CSV 的裝置下。",
+      "liveInstructions": "請在 CC Switch 開啟的視窗中登入 Cursor。CC Switch 執行時每 15 分鐘更新帳號用量。同一個帳號只需在一部裝置啟用。",
+      "connect": "登入 Cursor",
+      "refresh": "立即重新整理",
+      "disable": "暫停自動同步",
+      "lastSync": "上次更新 Cursor 用量 {{time}}"
     },
     "devices": {
       "title": "多裝置",

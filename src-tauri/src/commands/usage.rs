@@ -1,12 +1,12 @@
 //! 使用统计相关命令
 
 use crate::error::AppError;
-use crate::services::cursor_usage;
 use crate::services::model_pricing::{ModelPricingInfo, ModelsDevSyncConfig, ModelsDevSyncState};
 use crate::services::usage_device_sync;
 use crate::services::usage_stats::*;
+use crate::services::{cursor_live_usage, cursor_usage};
 use crate::store::AppState;
-use tauri::State;
+use tauri::{AppHandle, State};
 
 /// 数据库操作放到阻塞线程池里跑：同步命令在 Tauri 2 里跑在主线程上。
 /// 不仅聚合扫描会卡窗口，启动定价同步等小查询等待会话同步持有的锁时也会。
@@ -37,6 +37,38 @@ pub(crate) async fn sync_usage_devices(
 ) -> Result<usage_device_sync::State, AppError> {
     usage_device_sync::sync(state.db.clone()).await?;
     usage_device_sync::state()
+}
+
+#[tauri::command]
+pub(crate) async fn get_cursor_live_usage(
+    app: AppHandle,
+) -> Result<cursor_live_usage::Status, AppError> {
+    cursor_live_usage::status(&app)
+}
+
+#[tauri::command]
+pub(crate) async fn connect_cursor_usage(
+    app: AppHandle,
+) -> Result<cursor_live_usage::Status, AppError> {
+    cursor_live_usage::connect(&app).await?;
+    cursor_live_usage::status(&app)
+}
+
+#[tauri::command]
+pub(crate) async fn disable_cursor_usage(
+    app: AppHandle,
+) -> Result<cursor_live_usage::Status, AppError> {
+    cursor_live_usage::disable(&app).await?;
+    cursor_live_usage::status(&app)
+}
+
+#[tauri::command]
+pub(crate) async fn refresh_cursor_usage(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<cursor_live_usage::Status, AppError> {
+    cursor_live_usage::refresh(&app, state.db.clone(), true).await?;
+    cursor_live_usage::status(&app)
 }
 
 #[tauri::command]

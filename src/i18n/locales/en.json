@@ -2558,11 +2558,16 @@
   "usage": {
     "cursor": {
       "import": "Import CSV",
-      "instructions": "Export a CSV from Cursor Dashboard → Usage. For each account, import on one device to avoid duplicate totals. Costs come from the export.",
+      "instructions": "Import a Cursor Dashboard CSV to add older usage.",
       "tooLarge": "The Cursor CSV file exceeds 8 MiB.",
       "result": "Imported {{imported}} events. Skipped {{duplicates}} already imported.",
       "source": "Cursor usage export",
-      "deviceNote": "Cursor usage is account-wide and appears under the device that imported it."
+      "deviceNote": "Cursor usage is account-wide and appears under the device that imported it.",
+      "liveInstructions": "Sign in to Cursor in the window opened by CC Switch. Account usage updates every 15 minutes while CC Switch runs. Enable it on one device per account.",
+      "connect": "Sign in to Cursor",
+      "refresh": "Refresh now",
+      "disable": "Pause auto-sync",
+      "lastSync": "Last Cursor sync {{time}}"
     },
     "devices": {
       "title": "Devices",

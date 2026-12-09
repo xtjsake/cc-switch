@@ -2558,11 +2558,16 @@
   "usage": {
     "cursor": {
       "import": "CSV をインポート",
-      "instructions": "Cursor ダッシュボードの「Usage」から CSV をエクスポートします。重複集計を避けるため、アカウントごとに 1 台のデバイスでインポートしてください。費用はエクスポートの値を使用します。",
+      "instructions": "過去の使用量を追加するには、Cursor ダッシュボードの CSV をインポートしてください。",
       "tooLarge": "Cursor の CSV ファイルが 8 MiB を超えています。",
       "result": "{{imported}} 件をインポートし、インポート済みの {{duplicates}} 件をスキップしました。",
       "source": "Cursor の使用量エクスポート",
-      "deviceNote": "Cursor の使用量はアカウント全体のもので、インポートしたデバイスに表示されます。"
+      "deviceNote": "Cursor の使用量はアカウント全体のもので、インポートしたデバイスに表示されます。",
+      "liveInstructions": "CC Switch が開くウィンドウで Cursor にサインインしてください。CC Switch の実行中は 15 分ごとにアカウントの使用量が更新されます。アカウントごとに 1 台で有効にしてください。",
+      "connect": "Cursor にサインイン",
+      "refresh": "今すぐ更新",
+      "disable": "自動同期を一時停止",
+      "lastSync": "Cursor の前回同期 {{time}}"
     },
     "devices": {
       "title": "デバイス",

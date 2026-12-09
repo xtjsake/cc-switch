@@ -2487,11 +2487,16 @@
   "usage": {
     "cursor": {
       "import": "CSV içe aktar",
-      "instructions": "Cursor panosundaki Usage bölümünden CSV dışa aktarın. Çift sayımı önlemek için her hesabı bir cihazda içe aktarın. Maliyetler dışa aktarılan dosyadan alınır.",
+      "instructions": "Daha eski kullanım verilerini eklemek için Cursor panosundan bir CSV içe aktarın.",
       "tooLarge": "Cursor CSV dosyası 8 MiB sınırını aşıyor.",
       "result": "{{imported}} etkinlik içe aktarıldı. Daha önce aktarılan {{duplicates}} etkinlik atlandı.",
       "source": "Cursor kullanım dışa aktarımı",
-      "deviceNote": "Cursor kullanımı hesap genelindedir ve CSV dosyasını içe aktaran cihazın altında görünür."
+      "deviceNote": "Cursor kullanımı hesap genelindedir ve CSV dosyasını içe aktaran cihazın altında görünür.",
+      "liveInstructions": "CC Switch’in açtığı pencerede Cursor’a giriş yapın. CC Switch çalışırken hesap kullanımı 15 dakikada bir güncellenir. Her hesap için bir cihazda etkinleştirin.",
+      "connect": "Cursor’a giriş yap",
+      "refresh": "Şimdi yenile",
+      "disable": "Otomatik eşitlemeyi duraklat",
+      "lastSync": "Son Cursor eşitlemesi {{time}}"
     },
     "devices": {
       "title": "Cihazlar",

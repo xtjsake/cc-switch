@@ -15,7 +15,7 @@ use crate::{
 };
 
 pub(super) const DATA_SOURCE: &str = "cursor_csv";
-const MAX_CSV_BYTES: usize = 8 * 1024 * 1024;
+pub(super) const MAX_CSV_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]

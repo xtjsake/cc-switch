@@ -1,9 +1,11 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, it, vi } from "vitest";
 import { CursorUsageImport } from "@/components/usage/CursorUsageImport";
 import { server } from "../msw/server";
+import { createTestQueryClient } from "../utils/testQueryClient";
 
 it("sends a selected Cursor CSV for import and reports completion", async () => {
   const csv =
@@ -24,7 +26,11 @@ it("sends a selected Cursor CSV for import and reports completion", async () => 
     value: async () => new TextEncoder().encode(csv).buffer,
   });
 
-  render(<CursorUsageImport onImported={afterImport} />);
+  render(
+    <QueryClientProvider client={createTestQueryClient()}>
+      <CursorUsageImport onImported={afterImport} />
+    </QueryClientProvider>,
+  );
   await userEvent
     .setup()
     .upload(screen.getByLabelText("usage.cursor.import"), file);

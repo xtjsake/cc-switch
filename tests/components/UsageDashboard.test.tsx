@@ -24,6 +24,7 @@ const detailPanelMock = vi.hoisted(() => vi.fn());
 const usageApiMock = vi.hoisted(() => ({
   getUsageSummary: vi.fn(),
   getUsageFirstDate: vi.fn(),
+  getCursorLiveUsage: vi.fn(),
   syncSessionUsage: vi.fn(),
   getSessionUsageLastSync: vi.fn(),
   rebuildCodexUsage: vi.fn(),
@@ -215,6 +216,11 @@ describe("UsageDashboard", () => {
     useSummaryByAppMock.mockReturnValue({ data: [] });
     usageApiMock.getUsageSummary.mockResolvedValue({ totalRequests: 5 });
     usageApiMock.getUsageFirstDate.mockResolvedValue(null);
+    usageApiMock.getCursorLiveUsage.mockResolvedValue({
+      enabled: false,
+      lastSyncAt: null,
+      error: null,
+    });
     usageApiMock.getSessionUsageLastSync.mockReset().mockResolvedValue(null);
     usageApiMock.syncSessionUsage.mockResolvedValue({
       imported: 2,

@@ -17,6 +17,12 @@ import type { FetchedExchangeRates, UsageResult } from "@/types";
 import type { AppId } from "./types";
 import type { TemplateType } from "@/config/constants";
 
+interface CursorLiveUsageStatus {
+  enabled: boolean;
+  lastSyncAt: number | null;
+  error: string | null;
+}
+
 export const usageApi = {
   // Provider usage script methods
   query: async (providerId: string, appId: AppId): Promise<UsageResult> => {
@@ -208,6 +214,18 @@ export const usageApi = {
   deleteModelPricing: async (modelId: string): Promise<void> => {
     return invoke("delete_model_pricing", { modelId });
   },
+
+  getCursorLiveUsage: () =>
+    invoke<CursorLiveUsageStatus>("get_cursor_live_usage"),
+
+  connectCursorUsage: () =>
+    invoke<CursorLiveUsageStatus>("connect_cursor_usage"),
+
+  refreshCursorUsage: () =>
+    invoke<CursorLiveUsageStatus>("refresh_cursor_usage"),
+
+  disableCursorUsage: () =>
+    invoke<CursorLiveUsageStatus>("disable_cursor_usage"),
 
   importCursorCsv: (csv: string) =>
     invoke<{ imported: number; duplicates: number }>(

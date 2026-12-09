@@ -2558,11 +2558,16 @@
   "usage": {
     "cursor": {
       "import": "导入 CSV",
-      "instructions": "在 Cursor 网页的「Usage」页面导出 CSV。每个账号只需在一台设备导入，以免重复统计。费用以导出文件为准。",
+      "instructions": "补录更早的用量时，可以导入 Cursor 网页导出的 CSV。",
       "tooLarge": "Cursor CSV 文件超过 8 MiB。",
       "result": "已导入 {{imported}} 条，跳过 {{duplicates}} 条已导入记录。",
       "source": "Cursor 用量导出",
-      "deviceNote": "Cursor 用量按账号统计，显示在导入 CSV 的设备下。"
+      "deviceNote": "Cursor 用量按账号统计，显示在导入 CSV 的设备下。",
+      "liveInstructions": "在 CC Switch 打开的窗口中登录 Cursor。CC Switch 运行时每 15 分钟更新账号用量。同一个账号只在一台设备开启。",
+      "connect": "登录 Cursor",
+      "refresh": "立即刷新",
+      "disable": "暂停自动同步",
+      "lastSync": "上次更新 Cursor 用量 {{time}}"
     },
     "devices": {
       "title": "多设备",
