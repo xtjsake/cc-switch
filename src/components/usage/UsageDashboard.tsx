@@ -48,6 +48,7 @@ import {
   useProviderStats,
   useRequestLogs,
   useSessionUsageLastSync,
+  useUsageFirstDate,
 } from "@/lib/query/usage";
 import { useSettingsQuery } from "@/lib/query";
 import type { AppId } from "@/lib/api/types";
@@ -593,9 +594,14 @@ export function UsageDashboard({
       .sort((a, b) => a.position - b.position)
       .map(({ app }) => app);
   }, [settings?.visibleApps, settings?.appOrder, appType]);
+  const { data: cursorFirstDate } = useUsageFirstDate(
+    { appType: "cursor" },
+    refetch,
+  );
+  const showCursorFilter = cursorFirstDate != null || appType === "cursor";
   const appFilterIndicator = useSlidingIndicator<HTMLDivElement>(
     '[aria-pressed="true"]',
-    `${appType}:${filterApps.join(",")}`,
+    `${appType}:${showCursorFilter}:${filterApps.join(",")}`,
   );
   const chipClass = (pressed: boolean) =>
     cn(
@@ -659,6 +665,17 @@ export function UsageDashboard({
             </button>
           </HoverTip>
         ))}
+        {showCursorFilter && (
+          <button
+            type="button"
+            aria-label="Cursor"
+            aria-pressed={appType === "cursor"}
+            className={chipClass(appType === "cursor")}
+            onClick={() => changeAppType("cursor")}
+          >
+            Cursor
+          </button>
+        )}
       </div>
       {/* 供应商 / 模型是上下级：级联菜单，悬停供应商展开它名下的模型；
           点供应商本身＝只按供应商筛（全部模型） */}
@@ -1038,6 +1055,10 @@ export function UsageDashboard({
         onOpenRoutingSettings={onOpenRoutingSettings}
         rebuildingCodex={rebuildingCodex}
         onRebuildCodex={() => setShowRebuildConfirm(true)}
+        onCursorImported={() => {
+          changeAppType("cursor");
+          applyRange({ preset: "all" });
+        }}
         refreshIntervalMs={refreshIntervalMs}
         refreshIntervalOptions={REFRESH_INTERVAL_OPTIONS_MS}
         onRefreshIntervalChange={(next) => void changeRefreshInterval(next)}

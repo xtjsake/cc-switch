@@ -1886,6 +1886,7 @@ pub fn run() {
             commands::get_usage_device_sync,
             commands::set_usage_device_sync,
             commands::sync_usage_devices,
+            commands::import_cursor_usage_csv,
             commands::get_usage_summary,
             commands::get_session_usage_summary,
             commands::get_usage_summary_by_app,

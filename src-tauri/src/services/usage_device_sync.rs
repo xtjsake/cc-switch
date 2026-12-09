@@ -628,6 +628,10 @@ mod tests {
         let desktop = device("Desktop");
         let laptop_db = db_with_usage(20)?;
         let desktop_db = db_with_usage(40)?;
+        super::super::cursor_usage::import_csv(
+            &desktop_db,
+            "Date,Model,Input Tokens,Output Tokens,Cost\n2026-01-02T12:15:00Z,composer-2,30,10,Included\n",
+        )?;
         let (first, failed) =
             exchange(laptop_db.clone(), &laptop, &settings, &BTreeMap::new()).await?;
         assert_eq!(first.len(), 1);
@@ -654,6 +658,15 @@ mod tests {
 
         let (fresh, failed) = exchange(laptop_db.clone(), &laptop, &settings, &first).await?;
         assert_eq!(fresh.len(), 2);
+        let cursor = fresh[&desktop.id]
+            .rows
+            .iter()
+            .find(|row| row.app == "cursor")
+            .unwrap();
+        assert_eq!(
+            (cursor.model.as_str(), cursor.requests, cursor.tokens),
+            ("composer-2", 1, 40)
+        );
         assert!(failed.is_empty());
         assert_eq!(
             *files.lock().unwrap(),

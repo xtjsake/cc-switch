@@ -2556,6 +2556,14 @@
     "regionLabel": "Region"
   },
   "usage": {
+    "cursor": {
+      "import": "Import CSV",
+      "instructions": "Export a CSV from Cursor Dashboard → Usage. For each account, import on one device to avoid duplicate totals. Costs come from the export.",
+      "tooLarge": "The Cursor CSV file exceeds 8 MiB.",
+      "result": "Imported {{imported}} events. Skipped {{duplicates}} already imported.",
+      "source": "Cursor usage export",
+      "deviceNote": "Cursor usage is account-wide and appears under the device that imported it."
+    },
     "devices": {
       "title": "Devices",
       "back": "Local usage",

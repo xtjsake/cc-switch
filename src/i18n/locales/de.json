@@ -2556,6 +2556,14 @@
     "regionLabel": "Region"
   },
   "usage": {
+    "cursor": {
+      "import": "CSV importieren",
+      "instructions": "Exportieren Sie eine CSV-Datei im Cursor-Dashboard unter „Usage“. Importieren Sie pro Konto auf einem Gerät, um doppelte Summen zu vermeiden. Die Kosten stammen aus dem Export.",
+      "tooLarge": "Die Cursor-CSV-Datei ist größer als 8 MiB.",
+      "result": "{{imported}} Ereignisse importiert. {{duplicates}} bereits importierte übersprungen.",
+      "source": "Cursor-Nutzungsexport",
+      "deviceNote": "Die Cursor-Nutzung gilt für das gesamte Konto und erscheint unter dem Gerät, das die Datei importiert hat."
+    },
     "devices": {
       "title": "Geräte",
       "back": "Lokale Nutzung",

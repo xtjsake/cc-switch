@@ -102,6 +102,7 @@ export function isKnownAppId(appType: string): appType is AppId {
 }
 
 export function appDisplayName(appType: string): string {
+  if (appType === "cursor") return "Cursor";
   return isKnownAppId(appType) ? APP_DISPLAY_NAME[appType] : appType;
 }
 
@@ -132,7 +133,9 @@ const APP_SHORT_NAME: Record<AppId, string> = {
 };
 
 export function appShortName(appType: string): string {
-  return isKnownAppId(appType) ? APP_SHORT_NAME[appType] : appType;
+  return isKnownAppId(appType)
+    ? APP_SHORT_NAME[appType]
+    : appDisplayName(appType);
 }
 
 const isSuccessStatus = (code: number) => code >= 200 && code < 300;
@@ -440,7 +443,7 @@ export function RequestLogTable({
           >
             {time}
           </button>
-          {showStatusInTime && !success && (
+          {showStatusInTime && !success && log.dataSource !== "cursor_csv" && (
             <StatusBadge
               className="ms-1.5"
               code={log.statusCode}

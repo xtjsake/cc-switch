@@ -225,7 +225,7 @@ export type AppType =
   | "zcode"
   | "qoder";
 
-export type AppTypeFilter = "all" | AppType;
+export type AppTypeFilter = "all" | AppType | "cursor";
 
 export const KNOWN_APP_TYPES: ReadonlyArray<AppType> = [
   "claude",
@@ -300,7 +300,7 @@ type UsageCostLog = Pick<
   | "totalCostUsd"
   | "statusCode"
 > &
-  Partial<Pick<RequestLog, "costMultiplier">>;
+  Partial<Pick<RequestLog, "costMultiplier" | "dataSource">>;
 
 export function hasUsageTokens(log: UsageCostLog): boolean {
   return (
@@ -318,6 +318,7 @@ export function isUnpricedUsage(log: UsageCostLog): boolean {
       ? undefined
       : Number.parseFloat(log.costMultiplier);
   return (
+    log.dataSource !== "cursor_csv" &&
     log.statusCode >= 200 &&
     log.statusCode < 300 &&
     hasUsageTokens(log) &&

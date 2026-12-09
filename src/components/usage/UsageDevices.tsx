@@ -260,7 +260,9 @@ export function UsageDevices({
                 <option value="">{t("usage.presetAll")}</option>
                 {apps.map((id) => (
                   <option key={id} value={id}>
-                    {APP_DISPLAY_NAME[id as AppId] ?? id}
+                    {id === "cursor"
+                      ? "Cursor"
+                      : (APP_DISPLAY_NAME[id as AppId] ?? id)}
                   </option>
                 ))}
               </select>
@@ -292,6 +294,12 @@ export function UsageDevices({
                 : t("usage.devices.totalsNote")}
             </p>
           )}
+          {apps.includes("cursor") &&
+            (!activeApp || activeApp === "cursor") && (
+              <p className="m-0 px-4 pb-3 text-caption text-fg-2">
+                {t("usage.cursor.deviceNote")}
+              </p>
+            )}
           {days.length === 0 ? (
             <p className="m-0 px-4 pb-4 pt-3 text-body text-fg-2">
               {t(

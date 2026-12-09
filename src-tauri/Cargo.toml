@@ -99,6 +99,7 @@ ring = "0.17"
 json5 = "0.4"
 json-five = "0.3.1"
 sys-locale = "0.3"
+csv = "1.4"
 
 [target.'cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))'.dependencies]
 tauri-plugin-single-instance = "2"

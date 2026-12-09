@@ -2556,6 +2556,14 @@
     "regionLabel": "地區"
   },
   "usage": {
+    "cursor": {
+      "import": "匯入 CSV",
+      "instructions": "從 Cursor 網頁的「Usage」頁面匯出 CSV。每個帳號只需在一部裝置匯入，以免重複統計。費用以匯出檔案為準。",
+      "tooLarge": "Cursor CSV 檔案超過 8 MiB。",
+      "result": "已匯入 {{imported}} 筆，略過 {{duplicates}} 筆已匯入的記錄。",
+      "source": "Cursor 用量匯出",
+      "deviceNote": "Cursor 用量按帳號統計，顯示在匯入 CSV 的裝置下。"
+    },
     "devices": {
       "title": "多裝置",
       "back": "本機用量",

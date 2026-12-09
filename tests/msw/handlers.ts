@@ -479,6 +479,9 @@ export const handlers = [
   ),
 
   // 侧栏：今日花费、授权中心提醒；「应用」页：Claude Desktop 接入状态
+  http.post(`${TAURI_ENDPOINT}/get_usage_first_date`, () =>
+    HttpResponse.json(null),
+  ),
   http.post(`${TAURI_ENDPOINT}/get_usage_summary`, () =>
     success({
       totalRequests: 0,

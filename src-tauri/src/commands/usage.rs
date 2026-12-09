@@ -1,6 +1,7 @@
 //! 使用统计相关命令
 
 use crate::error::AppError;
+use crate::services::cursor_usage;
 use crate::services::model_pricing::{ModelPricingInfo, ModelsDevSyncConfig, ModelsDevSyncState};
 use crate::services::usage_device_sync;
 use crate::services::usage_stats::*;
@@ -36,6 +37,14 @@ pub(crate) async fn sync_usage_devices(
 ) -> Result<usage_device_sync::State, AppError> {
     usage_device_sync::sync(state.db.clone()).await?;
     usage_device_sync::state()
+}
+
+#[tauri::command]
+pub(crate) async fn import_cursor_usage_csv(
+    state: State<'_, AppState>,
+    csv: String,
+) -> Result<cursor_usage::ImportResult, AppError> {
+    run_db_query(&state, move |db| cursor_usage::import_csv(db, &csv)).await
 }
 
 #[tauri::command]

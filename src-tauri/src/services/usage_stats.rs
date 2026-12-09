@@ -460,6 +460,7 @@ fn provider_name_coalesce(log_alias: &str, provider_alias: &str) -> String {
          WHEN '_kimi_session' THEN 'Kimi Code (Session)' \
          WHEN '_copilot_session' THEN 'Copilot CLI (Session)' \
          WHEN '_workbuddy_session' THEN 'WorkBuddy (Session)' \
+         WHEN '_cursor_csv' THEN 'Cursor' \
          WHEN '_codebuddy_session' THEN 'CodeBuddy (Session)' \
          WHEN '_dsh_session' THEN 'DeepSeek Harness (Session)' \
          WHEN '_dsh_account_session' THEN 'DeepSeek Harness (OAuth)' \
@@ -2382,8 +2383,10 @@ impl Database {
                         {fresh_input} AS fresh_input_tokens
              FROM proxy_request_logs
              WHERE CAST(total_cost_usd AS REAL) <= 0
+               AND COALESCE(data_source, 'proxy') <> '{cursor_source}'
                AND (input_tokens > 0 OR output_tokens > 0
-                    OR cache_read_tokens > 0 OR cache_creation_tokens > 0)"
+                    OR cache_read_tokens > 0 OR cache_creation_tokens > 0)",
+            cursor_source = super::cursor_usage::DATA_SOURCE,
         );
 
         let mut logs = {
@@ -2432,6 +2435,10 @@ impl Database {
         log: &mut RequestLogDetail,
         pricing_cache: &mut HashMap<String, PricingInfo>,
     ) -> Result<bool, AppError> {
+        // Cursor reports account charges. A zero CSV cost can be included usage.
+        if log.data_source.as_deref() == Some(super::cursor_usage::DATA_SOURCE) {
+            return Ok(false);
+        }
         let existing_cost = rust_decimal::Decimal::from_str(&log.total_cost_usd)
             .unwrap_or(rust_decimal::Decimal::ZERO);
         let has_cost = existing_cost > rust_decimal::Decimal::ZERO;

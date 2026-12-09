@@ -2556,6 +2556,14 @@
     "regionLabel": "地域"
   },
   "usage": {
+    "cursor": {
+      "import": "CSV をインポート",
+      "instructions": "Cursor ダッシュボードの「Usage」から CSV をエクスポートします。重複集計を避けるため、アカウントごとに 1 台のデバイスでインポートしてください。費用はエクスポートの値を使用します。",
+      "tooLarge": "Cursor の CSV ファイルが 8 MiB を超えています。",
+      "result": "{{imported}} 件をインポートし、インポート済みの {{duplicates}} 件をスキップしました。",
+      "source": "Cursor の使用量エクスポート",
+      "deviceNote": "Cursor の使用量はアカウント全体のもので、インポートしたデバイスに表示されます。"
+    },
     "devices": {
       "title": "デバイス",
       "back": "このデバイスの使用量",

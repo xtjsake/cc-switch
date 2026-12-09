@@ -2556,6 +2556,14 @@
     "regionLabel": "地区"
   },
   "usage": {
+    "cursor": {
+      "import": "导入 CSV",
+      "instructions": "在 Cursor 网页的「Usage」页面导出 CSV。每个账号只需在一台设备导入，以免重复统计。费用以导出文件为准。",
+      "tooLarge": "Cursor CSV 文件超过 8 MiB。",
+      "result": "已导入 {{imported}} 条，跳过 {{duplicates}} 条已导入记录。",
+      "source": "Cursor 用量导出",
+      "deviceNote": "Cursor 用量按账号统计，显示在导入 CSV 的设备下。"
+    },
     "devices": {
       "title": "多设备",
       "back": "本机用量",

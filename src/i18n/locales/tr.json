@@ -2485,6 +2485,14 @@
     "regionLabel": "Bölge"
   },
   "usage": {
+    "cursor": {
+      "import": "CSV içe aktar",
+      "instructions": "Cursor panosundaki Usage bölümünden CSV dışa aktarın. Çift sayımı önlemek için her hesabı bir cihazda içe aktarın. Maliyetler dışa aktarılan dosyadan alınır.",
+      "tooLarge": "Cursor CSV dosyası 8 MiB sınırını aşıyor.",
+      "result": "{{imported}} etkinlik içe aktarıldı. Daha önce aktarılan {{duplicates}} etkinlik atlandı.",
+      "source": "Cursor kullanım dışa aktarımı",
+      "deviceNote": "Cursor kullanımı hesap genelindedir ve CSV dosyasını içe aktaran cihazın altında görünür."
+    },
     "devices": {
       "title": "Cihazlar",
       "back": "Yerel kullanım",

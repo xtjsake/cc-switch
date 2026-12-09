@@ -23,6 +23,7 @@ const requestLogTableMock = vi.hoisted(() => vi.fn());
 const detailPanelMock = vi.hoisted(() => vi.fn());
 const usageApiMock = vi.hoisted(() => ({
   getUsageSummary: vi.fn(),
+  getUsageFirstDate: vi.fn(),
   syncSessionUsage: vi.fn(),
   getSessionUsageLastSync: vi.fn(),
   rebuildCodexUsage: vi.fn(),
@@ -213,6 +214,7 @@ describe("UsageDashboard", () => {
     useModelStatsMock.mockReturnValue({ data: [] });
     useSummaryByAppMock.mockReturnValue({ data: [] });
     usageApiMock.getUsageSummary.mockResolvedValue({ totalRequests: 5 });
+    usageApiMock.getUsageFirstDate.mockResolvedValue(null);
     usageApiMock.getSessionUsageLastSync.mockReset().mockResolvedValue(null);
     usageApiMock.syncSessionUsage.mockResolvedValue({
       imported: 2,
@@ -570,6 +572,24 @@ describe("UsageDashboard", () => {
     expect(
       screen.getByRole("button", { name: "Claude Code", pressed: true }),
     ).toBeInTheDocument();
+  });
+
+  it("offers a Cursor filter when historical Cursor usage exists", async () => {
+    usageApiMock.getUsageFirstDate.mockResolvedValue("2026-01-02");
+    setSettings({ visibleApps: onlyVisibleApps() });
+    renderDashboard();
+
+    const cursor = await screen.findByRole("button", { name: "Cursor" });
+    await userEvent.setup().click(cursor);
+    expect(cursor).toHaveAttribute("aria-pressed", "true");
+    expect(usageApiMock.getUsageFirstDate).toHaveBeenCalledWith(
+      "cursor",
+      undefined,
+      undefined,
+    );
+    expect(usageHeroMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ appType: "cursor" }),
+    );
   });
 
   it("renders only the All chip when no usage apps are visible", async () => {

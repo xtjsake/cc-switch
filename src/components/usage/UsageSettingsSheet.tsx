@@ -25,6 +25,7 @@ import { APP_DISPLAY_NAME } from "@/components/shell/AppGlyph";
 import { KNOWN_APP_TYPES } from "@/types/usage";
 import { cn } from "@/lib/utils";
 import { getResolvedLang, joinNames } from "./format";
+import { CursorUsageImport } from "./CursorUsageImport";
 import { UsageDisplaySection } from "./UsageDisplaySection";
 import { settingsCardClass, settingsGroupTitleClass } from "./settingsStyles";
 
@@ -42,6 +43,7 @@ interface UsageSettingsSheetProps {
   rebuildingCodex: boolean;
   /** 只负责打开确认框；确认框里写清后果 */
   onRebuildCodex: () => void;
+  onCursorImported: () => void;
   /** 打开用量页时扫描会话日志的间隔 */
   refreshIntervalMs: number;
   refreshIntervalOptions: readonly number[];
@@ -149,6 +151,7 @@ export function UsageSettingsSheet({
   onOpenRoutingSettings,
   rebuildingCodex,
   onRebuildCodex,
+  onCursorImported,
   refreshIntervalMs,
   refreshIntervalOptions,
   onRefreshIntervalChange,
@@ -257,6 +260,8 @@ export function UsageSettingsSheet({
                   </Button>
                 </div>
               </SettingsRow>
+
+              <CursorUsageImport onImported={onCursorImported} />
 
               {/* 只读状态 + 去别处修改：整行就是入口（「已开启 ›」），不再单放一个按钮 */}
               <div className="relative">

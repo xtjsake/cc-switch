@@ -123,6 +123,7 @@ function useDetailSections(request: RequestLog) {
   const isCacheInclusive = request.inputTokens !== freshInput;
   const unpriced = isUnpricedUsage(request);
   const multiplier = parseFiniteNumber(request.costMultiplier);
+  const isCursorCsv = request.dataSource === "cursor_csv";
   const isProxy = !request.dataSource || request.dataSource === "proxy";
   const tps = formatOutputTokensPerSecond(request);
   const estimatedTps = formatEstimatedTokensPerSecond(request);
@@ -180,6 +181,13 @@ function useDetailSections(request: RequestLog) {
       title: request.dataSource ?? "proxy",
     });
   }
+  if (isCursorCsv) {
+    basic.push({
+      key: "source",
+      label: t("usage.detail.source"),
+      value: t("usage.cursor.source"),
+    });
+  }
   basic.push({
     key: "requestId",
     label: t("usage.requestId"),
@@ -217,28 +225,30 @@ function useDetailSections(request: RequestLog) {
     },
   ];
 
-  const cost: DetailRow[] = [
-    {
-      key: "input",
-      label: t("usage.freshInput"),
-      value: usd(request.inputCostUsd),
-    },
-    {
-      key: "output",
-      label: t("usage.outputTokens"),
-      value: usd(request.outputCostUsd),
-    },
-    {
-      key: "read",
-      label: t("usage.cacheReadTokens"),
-      value: usd(request.cacheReadCostUsd),
-    },
-    {
-      key: "write",
-      label: t("usage.pricing.cacheWrite"),
-      value: usd(request.cacheCreationCostUsd),
-    },
-  ];
+  const cost: DetailRow[] = isCursorCsv
+    ? []
+    : [
+        {
+          key: "input",
+          label: t("usage.freshInput"),
+          value: usd(request.inputCostUsd),
+        },
+        {
+          key: "output",
+          label: t("usage.outputTokens"),
+          value: usd(request.outputCostUsd),
+        },
+        {
+          key: "read",
+          label: t("usage.cacheReadTokens"),
+          value: usd(request.cacheReadCostUsd),
+        },
+        {
+          key: "write",
+          label: t("usage.pricing.cacheWrite"),
+          value: usd(request.cacheCreationCostUsd),
+        },
+      ];
   if (multiplier != null && multiplier !== 1) {
     cost.push({
       key: "multiplier",
@@ -259,7 +269,9 @@ function useDetailSections(request: RequestLog) {
   });
 
   let performance: DetailRow[];
-  if (!isProxy) {
+  if (isCursorCsv) {
+    performance = [];
+  } else if (!isProxy) {
     // 会话日志的耗时和首字是导入时按日志时间戳估的（耗时 0 = 没估出来）
     if (latency == null || latency <= 0) {
       performance = [
@@ -374,10 +386,12 @@ function RequestDetailBody({ request }: { request: RequestLog }) {
         title={t("usage.detail.costTitle", { currency })}
         rows={sections.cost}
       />
-      <DetailSection
-        title={t("usage.detail.performance")}
-        rows={sections.performance}
-      />
+      {sections.performance.length > 0 && (
+        <DetailSection
+          title={t("usage.detail.performance")}
+          rows={sections.performance}
+        />
+      )}
       {request.errorMessage && (
         <section className="flex flex-col gap-2">
           <h3 className="m-0 text-strong font-semibold text-danger-text">

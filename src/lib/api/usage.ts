@@ -209,6 +209,12 @@ export const usageApi = {
     return invoke("delete_model_pricing", { modelId });
   },
 
+  importCursorCsv: (csv: string) =>
+    invoke<{ imported: number; duplicates: number }>(
+      "import_cursor_usage_csv",
+      { csv },
+    ),
+
   // Session usage sync
   syncSessionUsage: async (): Promise<SessionSyncResult> => {
     return invoke("sync_session_usage");
