@@ -2,6 +2,7 @@
 
 use crate::error::AppError;
 use crate::services::model_pricing::{ModelPricingInfo, ModelsDevSyncConfig, ModelsDevSyncState};
+use crate::services::usage_device_sync;
 use crate::services::usage_stats::*;
 use crate::store::AppState;
 use tauri::State;
@@ -17,6 +18,24 @@ where
     tauri::async_runtime::spawn_blocking(move || query(&db))
         .await
         .map_err(|error| AppError::Message(format!("用量查询任务失败: {error}")))?
+}
+
+#[tauri::command]
+pub(crate) async fn get_usage_device_sync() -> Result<usage_device_sync::State, AppError> {
+    usage_device_sync::state()
+}
+
+#[tauri::command]
+pub(crate) async fn set_usage_device_sync(enabled: bool, name: String) -> Result<(), AppError> {
+    usage_device_sync::configure(enabled, &name).await
+}
+
+#[tauri::command]
+pub(crate) async fn sync_usage_devices(
+    state: State<'_, AppState>,
+) -> Result<usage_device_sync::State, AppError> {
+    usage_device_sync::sync(state.db.clone()).await?;
+    usage_device_sync::state()
 }
 
 #[tauri::command]

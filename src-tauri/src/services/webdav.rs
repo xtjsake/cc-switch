@@ -136,7 +136,7 @@ fn webdav_stalled_error(key: &'static str, op_zh: &str, op_en: &str, target_url:
 /// Test WebDAV connectivity via PROPFIND Depth=0 on the base URL.
 pub async fn test_connection(base_url: &str, auth: &WebDavAuth) -> Result<(), AppError> {
     let url = parse_base_url(base_url)?;
-    let client = http_client::get();
+    let client = http_client::get_for_url(url.as_str());
 
     let resp = apply_auth(
         client
@@ -175,7 +175,7 @@ pub async fn ensure_remote_directories(
     if segments.is_empty() {
         return Ok(());
     }
-    let client = http_client::get();
+    let client = http_client::get_for_url(base_url);
 
     for depth in 1..=segments.len() {
         let prefix = &segments[..depth];
@@ -239,7 +239,14 @@ pub async fn put_bytes(
     bytes: Vec<u8>,
     content_type: &str,
 ) -> Result<(), AppError> {
-    put_bytes_with_client(&http_client::get(), url, auth, bytes, content_type).await
+    put_bytes_with_client(
+        &http_client::get_for_url(url),
+        url,
+        auth,
+        bytes,
+        content_type,
+    )
+    .await
 }
 
 async fn put_bytes_with_client(
@@ -298,7 +305,7 @@ pub async fn get_bytes(
     auth: &WebDavAuth,
     max_bytes: usize,
 ) -> Result<Option<(Vec<u8>, Option<String>)>, AppError> {
-    let client = http_client::get();
+    let client = http_client::get_for_url(url);
     let request = apply_auth(
         client.get(url).timeout(transfer_timeout(max_bytes as u64)),
         auth,
@@ -316,13 +323,47 @@ pub async fn get_bytes(
     if !resp.status().is_success() {
         return Err(webdav_status_error("GET", resp.status(), url));
     }
-    ensure_content_length_within_limit(resp.headers(), max_bytes, url)?;
-
     let etag = resp
         .headers()
         .get("etag")
         .and_then(|v| v.to_str().ok())
         .map(|s| s.to_string());
+    let bytes = read_bounded_body(resp, max_bytes, url).await?;
+    Ok(Some((bytes, etag)))
+}
+
+/// Enumerate the collection itself and its direct children.
+pub(super) async fn propfind_children(
+    url: &str,
+    auth: &WebDavAuth,
+    max_bytes: usize,
+) -> Result<Vec<u8>, AppError> {
+    let resp = apply_auth(
+        http_client::get_for_url(url)
+            .request(method_propfind(), url)
+            .header("Depth", "1")
+            .header("Content-Type", "application/xml; charset=utf-8")
+            .body(r#"<?xml version="1.0"?><propfind xmlns="DAV:"><prop><resourcetype/></prop></propfind>"#)
+            .timeout(Duration::from_secs(DEFAULT_TIMEOUT_SECS)),
+        auth,
+    )
+    .send()
+    .await
+    .map_err(|e| webdav_transport_error(
+        "webdav.propfind_failed", "PROPFIND 请求", "PROPFIND request", url, e,
+    ))?;
+    if resp.status() != StatusCode::MULTI_STATUS {
+        return Err(webdav_status_error("PROPFIND", resp.status(), url));
+    }
+    read_bounded_body(resp, max_bytes, url).await
+}
+
+async fn read_bounded_body(
+    resp: reqwest::Response,
+    max_bytes: usize,
+    url: &str,
+) -> Result<Vec<u8>, AppError> {
+    ensure_content_length_within_limit(resp.headers(), max_bytes, url)?;
     let mut bytes = Vec::new();
     let mut stream = resp.bytes_stream();
     // Slow transfers may run long; only a stretch without any data fails them.
@@ -349,12 +390,12 @@ pub async fn get_bytes(
         }
         bytes.extend_from_slice(&chunk);
     }
-    Ok(Some((bytes, etag)))
+    Ok(bytes)
 }
 
 /// HEAD request to retrieve the ETag. Returns `None` on 404.
 pub async fn head_etag(url: &str, auth: &WebDavAuth) -> Result<Option<String>, AppError> {
-    let client = http_client::get();
+    let client = http_client::get_for_url(url);
     let resp = apply_auth(
         client
             .head(url)

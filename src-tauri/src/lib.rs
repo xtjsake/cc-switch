@@ -1557,6 +1557,24 @@ pub fn run() {
                 });
             });
 
+            // Device usage publishing is independent of configuration snapshots and local log scanning.
+            let usage_sync_db = app.state::<AppState>().db.clone();
+            let usage_sync_app = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                let mut interval = tokio::time::interval(std::time::Duration::from_secs(10 * 60));
+                interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                loop {
+                    interval.tick().await;
+                    match services::usage_device_sync::sync(usage_sync_db.clone()).await {
+                        Ok(true) => {
+                            let _ = usage_sync_app.emit("usage-device-sync-updated", ());
+                        }
+                        Ok(false) => {}
+                        Err(error) => log::warn!("WebDAV usage sync failed: {error}"),
+                    }
+                }
+            });
+
             // 静默启动：根据设置决定是否显示主窗口
             let settings = crate::settings::get_settings();
             if let Some(window) = app.get_webview_window("main") {
@@ -1865,6 +1883,9 @@ pub fn run() {
             commands::get_auto_failover_enabled,
             commands::set_auto_failover_enabled,
             // Usage statistics
+            commands::get_usage_device_sync,
+            commands::set_usage_device_sync,
+            commands::sync_usage_devices,
             commands::get_usage_summary,
             commands::get_session_usage_summary,
             commands::get_usage_summary_by_app,

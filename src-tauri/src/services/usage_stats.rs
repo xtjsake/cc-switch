@@ -505,7 +505,7 @@ fn dedup_app_type_match_sql(left: &str, right: &str) -> String {
 /// 注意：包裹后该列上的索引在此比较中失效，但这些都是已带时间过滤的聚合扫描，
 /// app_type 本就不是主访问路径，可接受。仅用于读侧；跨源去重使用更窄的
 /// [`dedup_app_type_match_sql`]。
-fn folded_app_type_sql(column: &str) -> String {
+pub(super) fn folded_app_type_sql(column: &str) -> String {
     format!("CASE WHEN {column} = 'claude-desktop' THEN 'claude' ELSE {column} END")
 }
 
@@ -523,7 +523,7 @@ fn providers_join(log_alias: &str, provider_alias: &str) -> String {
 
 /// SQL 标量表达式：行的「有效计价模型」—— pricing_model 非空优先，NULL/'' 回落
 /// model。统计展示可合并同价的推理档位，原始请求仍保留此计价基准。
-fn effective_model_sql(alias: &str) -> String {
+pub(super) fn effective_model_sql(alias: &str) -> String {
     format!("COALESCE(NULLIF({alias}.pricing_model, ''), {alias}.model)")
 }
 

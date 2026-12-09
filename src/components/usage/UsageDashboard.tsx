@@ -5,6 +5,7 @@ import { toast } from "@/lib/toast";
 import {
   Check,
   ChartColumn,
+  LaptopMinimal,
   ChevronDown,
   ChevronRight,
   ListFilter,
@@ -56,6 +57,7 @@ import { useUsageAutoRefresh } from "@/hooks/useUsageAutoRefresh";
 import { usageApi } from "@/lib/api/usage";
 import { getUsageRangePresetLabel, resolveUsageRange } from "@/lib/usageRange";
 import { cn } from "@/lib/utils";
+import { UsageDevices } from "./UsageDevices";
 import { UsageHero } from "./UsageHero";
 import { UsageTrendChart } from "./UsageTrendChart";
 import { RequestLogTable } from "./RequestLogTable";
@@ -264,6 +266,7 @@ export function UsageDashboard({
 }: UsageDashboardProps = {}) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
+  const [showDevices, setShowDevices] = useState(false);
   const [range, setRange] = useState<UsageRangeSelection>(() => ({
     preset: readRememberedChoice(
       USAGE_CHOICE_KEYS.range,
@@ -993,10 +996,30 @@ export function UsageDashboard({
         titleExtra={
           <HelpTip title={t("nav.usage")}>{t("usage.subtitle")}</HelpTip>
         }
-        actions={headerActions}
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="neutral"
+              size="regular"
+              aria-pressed={showDevices}
+              onClick={() => setShowDevices((open) => !open)}
+            >
+              <LaptopMinimal aria-hidden="true" className="h-3.5 w-3.5" />
+              {t(showDevices ? "usage.devices.back" : "usage.devices.title")}
+            </Button>
+            {!showDevices && headerActions}
+          </>
+        }
       />
-      {filterRow}
-      {body}
+      {showDevices ? (
+        <UsageDevices usageDisplay={usageDisplay} />
+      ) : (
+        <>
+          {filterRow}
+          {body}
+        </>
+      )}
 
       <RequestDetailPanel
         requestId={detailRequestId}

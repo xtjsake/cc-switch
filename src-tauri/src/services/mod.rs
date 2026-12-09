@@ -48,6 +48,7 @@ pub mod subscription_grok;
 pub mod sync_crypto;
 pub mod sync_protocol;
 pub mod usage_cache;
+pub(crate) mod usage_device_sync;
 pub(crate) mod usage_http;
 pub mod usage_stats;
 pub mod webdav;
