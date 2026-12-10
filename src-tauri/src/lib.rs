@@ -1559,21 +1559,10 @@ pub fn run() {
 
             let cursor_usage_db = app.state::<AppState>().db.clone();
             let cursor_usage_app = app.handle().clone();
-            tauri::async_runtime::spawn(async move {
-                // Check whether the account refresh is due without tying its 15-minute
-                // cadence to app startup or delaying a newly completed login.
-                let mut interval = tokio::time::interval(std::time::Duration::from_secs(60));
-                interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-                loop {
-                    interval.tick().await;
-                    services::cursor_live_usage::refresh_and_notify(
-                        &cursor_usage_app,
-                        cursor_usage_db.clone(),
-                        false,
-                    )
-                    .await;
-                }
-            });
+            tauri::async_runtime::spawn(services::cursor_live_usage::poll(
+                cursor_usage_app,
+                cursor_usage_db,
+            ));
 
             // Device usage publishing is independent of configuration snapshots and local log scanning.
             let usage_sync_db = app.state::<AppState>().db.clone();

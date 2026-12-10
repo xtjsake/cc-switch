@@ -2567,6 +2567,8 @@
       "connect": "Bei Cursor anmelden",
       "refresh": "Jetzt aktualisieren",
       "disable": "Automatische Synchronisierung pausieren",
+      "waitingForSignIn": "Warte auf die Cursor-Anmeldung und die erste Synchronisierung.",
+      "noEvents": "Cursor hat für den synchronisierten Zeitraum keine Nutzungsereignisse zurückgegeben.",
       "lastSync": "Letzte Cursor-Aktualisierung {{time}}"
     },
     "devices": {

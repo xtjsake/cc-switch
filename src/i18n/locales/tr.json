@@ -2496,6 +2496,8 @@
       "connect": "Cursor’a giriş yap",
       "refresh": "Şimdi yenile",
       "disable": "Otomatik eşitlemeyi duraklat",
+      "waitingForSignIn": "Cursor oturumu ve ilk eşitleme bekleniyor.",
+      "noEvents": "Cursor, eşitlenen dönem için kullanım olayı döndürmedi.",
       "lastSync": "Son Cursor eşitlemesi {{time}}"
     },
     "devices": {

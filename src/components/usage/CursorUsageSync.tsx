@@ -92,6 +92,14 @@ export function CursorUsageSync({ onSynced }: { onSynced: () => void }) {
           {t("usage.cursor.lastSync", {
             time: new Date(time * 1000).toLocaleString(locale),
           })}
+          {status.data.lastEventCount === 0 && (
+            <span className="block">{t("usage.cursor.noEvents")}</span>
+          )}
+        </p>
+      )}
+      {status.data?.enabled && time == null && failure == null && (
+        <p className="m-0 text-caption text-fg-2" role="status">
+          {t("usage.cursor.waitingForSignIn")}
         </p>
       )}
       {failure != null && (

@@ -2567,6 +2567,8 @@
       "connect": "Cursor にサインイン",
       "refresh": "今すぐ更新",
       "disable": "自動同期を一時停止",
+      "waitingForSignIn": "Cursor へのログインと初回の同期を待っています。",
+      "noEvents": "同期した期間の使用状況イベントは Cursor から返されませんでした。",
       "lastSync": "Cursor の前回同期 {{time}}"
     },
     "devices": {

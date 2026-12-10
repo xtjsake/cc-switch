@@ -2567,6 +2567,8 @@
       "connect": "Cursor에 로그인",
       "refresh": "지금 새로 고침",
       "disable": "자동 동기화 일시 중지",
+      "waitingForSignIn": "Cursor 로그인 및 첫 동기화를 기다리는 중입니다.",
+      "noEvents": "Cursor에서 동기화한 기간의 사용량 이벤트를 반환하지 않았습니다.",
       "lastSync": "Cursor 마지막 동기화 {{time}}"
     },
     "devices": {

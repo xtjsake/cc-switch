@@ -2567,6 +2567,8 @@
       "connect": "登入 Cursor",
       "refresh": "立即重新整理",
       "disable": "暫停自動同步",
+      "waitingForSignIn": "正在等待登入 Cursor 並完成第一次同步。",
+      "noEvents": "Cursor 未傳回此次同步期間的用量記錄。",
       "lastSync": "上次更新 Cursor 用量 {{time}}"
     },
     "devices": {

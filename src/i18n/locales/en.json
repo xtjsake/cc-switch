@@ -2567,6 +2567,8 @@
       "connect": "Sign in to Cursor",
       "refresh": "Refresh now",
       "disable": "Pause auto-sync",
+      "waitingForSignIn": "Waiting for Cursor sign-in and the first sync.",
+      "noEvents": "Cursor returned no usage events for the synced period.",
       "lastSync": "Last Cursor sync {{time}}"
     },
     "devices": {

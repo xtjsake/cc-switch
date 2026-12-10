@@ -20,6 +20,7 @@ import type { TemplateType } from "@/config/constants";
 interface CursorLiveUsageStatus {
   enabled: boolean;
   lastSyncAt: number | null;
+  lastEventCount: number | null;
   error: string | null;
 }
 
