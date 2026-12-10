@@ -20,8 +20,8 @@ pub(super) const MAX_CSV_BYTES: usize = 8 * 1024 * 1024;
 #[derive(Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ImportResult {
-    imported: usize,
-    duplicates: usize,
+    pub(crate) imported: usize,
+    pub(crate) duplicates: usize,
 }
 
 struct UsageEvent {

@@ -48,7 +48,6 @@ import {
   useProviderStats,
   useRequestLogs,
   useSessionUsageLastSync,
-  useUsageFirstDate,
 } from "@/lib/query/usage";
 import { useSettingsQuery } from "@/lib/query";
 import type { AppId } from "@/lib/api/types";
@@ -58,6 +57,7 @@ import { useUsageAutoRefresh } from "@/hooks/useUsageAutoRefresh";
 import { usageApi } from "@/lib/api/usage";
 import { getUsageRangePresetLabel, resolveUsageRange } from "@/lib/usageRange";
 import { cn } from "@/lib/utils";
+import { CursorUsageSync } from "./CursorUsageSync";
 import { UsageDevices } from "./UsageDevices";
 import { UsageHero } from "./UsageHero";
 import { UsageTrendChart } from "./UsageTrendChart";
@@ -476,6 +476,7 @@ export function UsageDashboard({
     refetchInterval: refetch.refetchInterval,
   });
   const isEmpty = allTimeSummary != null && allTimeSummary.totalRequests === 0;
+  const showEmptyState = isEmpty && appType !== "cursor";
 
   const providerOptions = useMemo(() => {
     const counts = new Map<string, number>();
@@ -594,14 +595,9 @@ export function UsageDashboard({
       .sort((a, b) => a.position - b.position)
       .map(({ app }) => app);
   }, [settings?.visibleApps, settings?.appOrder, appType]);
-  const { data: cursorFirstDate } = useUsageFirstDate(
-    { appType: "cursor" },
-    refetch,
-  );
-  const showCursorFilter = cursorFirstDate != null || appType === "cursor";
   const appFilterIndicator = useSlidingIndicator<HTMLDivElement>(
     '[aria-pressed="true"]',
-    `${appType}:${showCursorFilter}:${filterApps.join(",")}`,
+    `${appType}:${filterApps.join(",")}`,
   );
   const chipClass = (pressed: boolean) =>
     cn(
@@ -665,17 +661,19 @@ export function UsageDashboard({
             </button>
           </HoverTip>
         ))}
-        {showCursorFilter && (
-          <button
-            type="button"
-            aria-label="Cursor"
-            aria-pressed={appType === "cursor"}
-            className={chipClass(appType === "cursor")}
-            onClick={() => changeAppType("cursor")}
-          >
-            Cursor
-          </button>
-        )}
+        <button
+          type="button"
+          aria-pressed={appType === "cursor"}
+          className={chipClass(appType === "cursor")}
+          onClick={() => {
+            if (appType !== "cursor" && range.preset === "today") {
+              setRange({ preset: "30d" });
+            }
+            changeAppType("cursor");
+          }}
+        >
+          Cursor
+        </button>
       </div>
       {/* 供应商 / 模型是上下级：级联菜单，悬停供应商展开它名下的模型；
           点供应商本身＝只按供应商筛（全部模型） */}
@@ -962,7 +960,20 @@ export function UsageDashboard({
     </section>
   );
 
-  const body = isEmpty ? (
+  const cursorSyncPanel = (
+    <section
+      aria-label="Cursor"
+      className="w-full rounded-xl border border-border bg-surface px-4 py-3"
+    >
+      <CursorUsageSync
+        onSynced={() =>
+          void queryClient.invalidateQueries({ queryKey: usageKeys.all })
+        }
+      />
+    </section>
+  );
+
+  const body = showEmptyState ? (
     <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto scroll-stable px-6 pb-6">
       <div className="mt-16 flex max-w-[440px] flex-col items-center gap-3 text-center">
         <span
@@ -1000,8 +1011,9 @@ export function UsageDashboard({
       id="main-content"
       className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto scroll-stable px-6 pb-6 pt-1"
     >
-      {overviewPanel}
-      {detailPanel}
+      {appType === "cursor" && cursorSyncPanel}
+      {!isEmpty && overviewPanel}
+      {!isEmpty && detailPanel}
     </div>
   );
 

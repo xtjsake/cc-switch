@@ -25,6 +25,7 @@ const usageApiMock = vi.hoisted(() => ({
   getUsageSummary: vi.fn(),
   getUsageFirstDate: vi.fn(),
   getCursorLiveUsage: vi.fn(),
+  connectCursorUsage: vi.fn(),
   syncSessionUsage: vi.fn(),
   getSessionUsageLastSync: vi.fn(),
   rebuildCodexUsage: vi.fn(),
@@ -219,6 +220,7 @@ describe("UsageDashboard", () => {
     usageApiMock.getCursorLiveUsage.mockResolvedValue({
       enabled: false,
       lastSyncAt: null,
+      lastEventCount: null,
       error: null,
     });
     usageApiMock.getSessionUsageLastSync.mockReset().mockResolvedValue(null);
@@ -440,8 +442,8 @@ describe("UsageDashboard", () => {
     const group = screen.getByRole("group", { name: "usage.appFilter.label" });
     return within(group)
       .getAllByRole("button")
-      .slice(1)
-      .map((button) => button.getAttribute("aria-label"));
+      .map((button) => button.getAttribute("aria-label"))
+      .filter(Boolean);
   };
 
   it("orders app filter chips in the default sidebar order before appOrder is customized", async () => {
@@ -580,25 +582,44 @@ describe("UsageDashboard", () => {
     ).toBeInTheDocument();
   });
 
-  it("offers a Cursor filter when historical Cursor usage exists", async () => {
-    usageApiMock.getUsageFirstDate.mockResolvedValue("2026-01-02");
+  it("offers Cursor sign-in on an empty database with all managed apps hidden", async () => {
+    usageApiMock.getUsageSummary.mockResolvedValue({ totalRequests: 0 });
+    usageApiMock.connectCursorUsage.mockResolvedValue({
+      enabled: true,
+      lastSyncAt: null,
+      lastEventCount: null,
+      error: null,
+    });
     setSettings({ visibleApps: onlyVisibleApps() });
     renderDashboard();
 
-    const cursor = await screen.findByRole("button", { name: "Cursor" });
-    await userEvent.setup().click(cursor);
+    const user = userEvent.setup();
+    const cursor = screen.getByRole("button", { name: "Cursor" });
+    await user.click(cursor);
     expect(cursor).toHaveAttribute("aria-pressed", "true");
-    expect(usageApiMock.getUsageFirstDate).toHaveBeenCalledWith(
-      "cursor",
-      undefined,
-      undefined,
+    const controls = within(screen.getByRole("region", { name: "Cursor" }));
+    const login = controls.getByRole("button", {
+      name: "usage.cursor.connect",
+    });
+    await waitFor(() => expect(login).toBeEnabled());
+    await user.click(login);
+    expect(await controls.findByRole("status")).toHaveTextContent(
+      "usage.cursor.waitingForSignIn",
     );
+  });
+
+  it("applies the Cursor filter to usage queries", async () => {
+    renderDashboard();
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Cursor" }));
     expect(usageHeroMock).toHaveBeenLastCalledWith(
       expect.objectContaining({ appType: "cursor" }),
     );
   });
 
-  it("renders only the All chip when no usage apps are visible", async () => {
+  it("keeps All and Cursor available when no managed usage apps are visible", async () => {
     setSettings({
       visibleApps: onlyVisibleApps("openclaw", "hermes"),
     });
@@ -611,6 +632,7 @@ describe("UsageDashboard", () => {
         pressed: true,
       }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cursor" })).toBeVisible();
   });
 
   it("re-measures the sliding indicator when appOrder moves the active chip", async () => {

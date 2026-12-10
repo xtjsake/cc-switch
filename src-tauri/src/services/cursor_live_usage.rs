@@ -17,10 +17,8 @@ use reqwest::{
     Client, StatusCode,
 };
 use serde::{Deserialize, Serialize};
-use tauri::{
-    webview::PageLoadEvent, AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow,
-    WebviewWindowBuilder,
-};
+use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+use tokio::sync::Notify;
 use url::Url;
 
 use crate::{config::write_json_file_private, database::Database, error::AppError};
@@ -33,6 +31,7 @@ const CURSOR_USAGE_PAGE: &str = "https://cursor.com/dashboard/usage";
 const CURSOR_USAGE_EXPORT: &str = "https://cursor.com/api/dashboard/export-usage-events-csv";
 pub(crate) const UPDATE_EVENT: &str = "cursor-live-usage-updated";
 const POLL_INTERVAL: Duration = Duration::from_secs(15 * 60);
+const SIGN_IN_GRACE_SECONDS: i64 = 10 * 60;
 const DAY_SECONDS: i64 = 24 * 60 * 60;
 const AUTH_COOKIES: &[&str] = &[
     "WorkosCursorSessionToken",
@@ -41,6 +40,8 @@ const AUTH_COOKIES: &[&str] = &[
 ];
 
 static SYNC: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+static POLL_WAKE: Notify = Notify::const_new();
+static SIGN_IN_UNTIL: AtomicI64 = AtomicI64::new(0);
 static NEXT_AUTOMATIC_SYNC: AtomicI64 = AtomicI64::new(0);
 static LAST_ERROR: Mutex<Option<String>> = Mutex::new(None);
 static CLIENT: LazyLock<Result<Client, reqwest::Error>> = LazyLock::new(|| {
@@ -56,6 +57,7 @@ static CLIENT: LazyLock<Result<Client, reqwest::Error>> = LazyLock::new(|| {
 struct Settings {
     enabled: bool,
     last_sync_at: Option<i64>,
+    last_event_count: Option<usize>,
 }
 
 #[derive(Serialize)]
@@ -63,6 +65,7 @@ struct Settings {
 pub(crate) struct Status {
     enabled: bool,
     last_sync_at: Option<i64>,
+    last_event_count: Option<usize>,
     error: Option<String>,
 }
 
@@ -92,6 +95,7 @@ pub(crate) fn status(app: &AppHandle) -> Result<Status, AppError> {
     Ok(Status {
         enabled: settings.enabled,
         last_sync_at: settings.last_sync_at,
+        last_event_count: settings.last_event_count,
         error: LAST_ERROR.lock()?.clone(),
     })
 }
@@ -108,9 +112,15 @@ pub(crate) async fn connect(app: &AppHandle) -> Result<(), AppError> {
     settings.enabled = true;
     // The sign-in window may be used to switch accounts. Revisit the initial window.
     settings.last_sync_at = None;
+    settings.last_event_count = None;
     write_json_file_private(&settings_path(app)?, &settings)?;
     NEXT_AUTOMATIC_SYNC.store(0, Ordering::Relaxed);
+    SIGN_IN_UNTIL.store(
+        Utc::now().timestamp() + SIGN_IN_GRACE_SECONDS,
+        Ordering::Relaxed,
+    );
     *LAST_ERROR.lock()? = None;
+    POLL_WAKE.notify_one();
     Ok(())
 }
 
@@ -119,6 +129,7 @@ pub(crate) async fn disable(app: &AppHandle) -> Result<(), AppError> {
     let mut settings = settings(app)?;
     settings.enabled = false;
     write_json_file_private(&settings_path(app)?, &settings)?;
+    SIGN_IN_UNTIL.store(0, Ordering::Relaxed);
     *LAST_ERROR.lock()? = None;
     if let Some(window) = app.get_webview_window(WINDOW_LABEL) {
         let _ = window.close();
@@ -139,24 +150,7 @@ fn cursor_window(app: &AppHandle, visible: bool) -> Result<WebviewWindow, AppErr
         .inner_size(1060.0, 750.0)
         .visible(visible)
         .data_directory(store)
-        .on_navigation(|url| url.scheme() == "https" || url.as_str() == "about:blank")
-        .on_page_load(|window, payload| {
-            if payload.event() != PageLoadEvent::Finished
-                || payload.url().scheme() != "https"
-                || !matches!(
-                    payload.url().host_str(),
-                    Some("cursor.com" | "www.cursor.com")
-                )
-                || !payload.url().path().starts_with("/dashboard")
-            {
-                return;
-            }
-            let app = window.app_handle().clone();
-            let db = app.state::<crate::store::AppState>().db.clone();
-            tauri::async_runtime::spawn(async move {
-                refresh_and_notify(&app, db, false).await;
-            });
-        });
+        .on_navigation(|url| url.scheme() == "https" || url.as_str() == "about:blank");
     // WebKit supports per-webview persistent stores on macOS 14 and later.
     #[cfg(target_os = "macos")]
     let window = window.data_store_identifier(*b"CCSwitchCursor01");
@@ -165,14 +159,28 @@ fn cursor_window(app: &AppHandle, visible: bool) -> Result<WebviewWindow, AppErr
         .map_err(|error| AppError::Message(error.to_string()))
 }
 
-pub(crate) async fn refresh_and_notify(app: &AppHandle, db: Arc<Database>, force: bool) {
-    match refresh(app, db, force).await {
-        Ok(true) => {
-            let _ = app.emit(UPDATE_EVENT, ());
+pub(crate) async fn poll(app: AppHandle, db: Arc<Database>) {
+    loop {
+        match refresh(&app, db.clone(), false).await {
+            Ok(true) => {
+                let _ = app.emit(UPDATE_EVENT, ());
+            }
+            Ok(false) => {}
+            Err(error) => {
+                log::warn!("Cursor usage sync could not run: {error}");
+            }
         }
-        Ok(false) => {}
-        Err(error) => {
-            log::warn!("Cursor usage sync could not run: {error}");
+
+        // Check for the session during sign-in regardless of the identity provider's
+        // redirects or the route Cursor eventually shows in the window.
+        let delay = if Utc::now().timestamp() < SIGN_IN_UNTIL.load(Ordering::Relaxed) {
+            Duration::from_secs(5)
+        } else {
+            Duration::from_secs(60)
+        };
+        tokio::select! {
+            _ = POLL_WAKE.notified() => {},
+            _ = tokio::time::sleep(delay) => {},
         }
     }
 }
@@ -189,14 +197,20 @@ pub(crate) async fn refresh(
         return Ok(false);
     }
 
-    let result = read_and_import(app, db, &settings, now).await;
-    match result {
-        Ok(()) => {
+    match read_and_import(app, db, &settings, now).await {
+        Ok(Some(result)) => {
+            SIGN_IN_UNTIL.store(0, Ordering::Relaxed);
             settings.last_sync_at = Some(now);
+            settings.last_event_count = Some(result.imported + result.duplicates);
             write_json_file_private(&settings_path(app)?, &settings)?;
             *LAST_ERROR.lock()? = None;
         }
-        Err(error) => *LAST_ERROR.lock()? = Some(error.to_string()),
+        Ok(None) if !force && now < SIGN_IN_UNTIL.load(Ordering::Relaxed) => return Ok(false),
+        Ok(None) => *LAST_ERROR.lock()? = Some(sign_in_required().to_string()),
+        Err(error) => {
+            SIGN_IN_UNTIL.store(0, Ordering::Relaxed);
+            *LAST_ERROR.lock()? = Some(error.to_string());
+        }
     }
     Ok(true)
 }
@@ -206,7 +220,7 @@ async fn read_and_import(
     db: Arc<Database>,
     settings: &Settings,
     now: i64,
-) -> Result<(), AppError> {
+) -> Result<Option<cursor_usage::ImportResult>, AppError> {
     let window = cursor_window(app, false)?;
     let export = Url::parse(CURSOR_USAGE_EXPORT).expect("constant URL");
     let cookie_url = export.clone();
@@ -223,7 +237,7 @@ async fn read_and_import(
     let Some((cookie, team)) =
         session_header(cookies.iter().map(|cookie| (cookie.name(), cookie.value())))?
     else {
-        return Err(sign_in_required());
+        return Ok(None);
     };
     NEXT_AUTOMATIC_SYNC.store(now + POLL_INTERVAL.as_secs() as i64, Ordering::Relaxed);
     let url = export_url(export, settings.last_sync_at, now, team.as_deref());
@@ -234,10 +248,10 @@ async fn read_and_import(
         )
     })?;
     let csv = download_csv(client, url, cookie).await?;
-    tauri::async_runtime::spawn_blocking(move || cursor_usage::import_csv(&db, &csv))
+    let result = tauri::async_runtime::spawn_blocking(move || cursor_usage::import_csv(&db, &csv))
         .await
         .map_err(|error| AppError::Message(error.to_string()))??;
-    Ok(())
+    Ok(Some(result))
 }
 
 fn sign_in_required() -> AppError {
